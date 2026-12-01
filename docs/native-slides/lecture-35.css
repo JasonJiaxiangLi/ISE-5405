@@ -1,1 +1,6 @@
 @import url('./ipm.css');
+.ipm-equation-scroll { overflow-x: auto; flex-shrink: 0; margin: 0; }
+.ipm-equation-scroll:focus-visible { outline: 3px solid #1874ad; outline-offset: 2px; }
+@media (max-width: 760px) {
+ .ipm-equation-scroll mjx-container[display="true"] { min-width: max-content; text-align: left !important; }
+}
