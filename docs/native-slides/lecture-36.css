@@ -8,6 +8,8 @@
 [data-slide-id="l36-not-exact"] mjx-container[display="true"],
 [data-slide-id="l36-full-step-gap"] mjx-container[display="true"] { margin: .1em 0 !important; }
 [data-slide-id="l36-numeric-equations"] .ns-slide-body { gap: .15em; }
+[data-slide-id="l36-linear-algebra"] .dy-math { margin: .2em 0; }
+[data-slide-id="l36-linear-algebra"] .dy-math mjx-container[display="true"] { margin: .2em 0 !important; }
 
 .ipm-equation-scroll { overflow-x: auto; flex-shrink: 0; }
 .ipm-equation-scroll:focus-visible { outline: 3px solid #1874ad; outline-offset: 2px; }
@@ -25,6 +27,15 @@
 [data-slide-id="l36-pdhg-trajectory"] figcaption { grid-column: 2; grid-row: 3; font-size: .84em; }
 [data-slide-id="l36-pdhg-trajectory"] figcaption p { margin: 0 0 .45em; }
 [data-slide-id="l36-pdhg-trajectory"] .ipm-controls label { flex-basis: 100%; }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-scrubber { display: block; width: 100%; }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-scrubber input { display: block; width: 100%; margin: 0; }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-ticks { display: block; position: relative; height: 1.2em; font-variant-numeric: tabular-nums; }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-ticks span { position: absolute; transform: translateX(-50%); }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-ticks span:first-child { transform: none; }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-ticks span:last-child { transform: translateX(-100%); }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25em; width: 100%; }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-buttons button { white-space: nowrap; padding-inline: .15em; }
+[data-slide-id="l36-pdhg-trajectory"] .pdhg-buttons button:disabled { opacity: .5; cursor: default; }
 
 @media (max-width: 760px) {
  .ipm-equation-scroll mjx-container[display="true"] { min-width: max-content; text-align: left !important; }

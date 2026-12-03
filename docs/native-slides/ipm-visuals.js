@@ -163,16 +163,59 @@ export function pdhgSvg(iteration=0){
  return svg(s,`First two coordinates of PDHG iterates. At iteration ${k}, u=${fmt(q[0])}, v=${fmt(q[1])}. The full iterate has equality residual ${residualText(pdhgData[k].residualNorm)}; being inside this projected polygon does not establish standard-form feasibility.`);
 }
 const pdhgText=k=>{const a=pdhgData[k];return `<strong>Iteration ${k}</strong> · x = (${a.x.map(n=>fmt(n)).join(', ')})<br>Largest equality error = ${residualText(a.residualNorm)}; objective = ${fmt(a.objective)}.`;};
+// A logarithmic scrubber reserves space for the large early changes.
+export const pdhgSliderPosition=k=>1000*Math.log1p(Math.max(0,Math.min(2000,k)))/Math.log(2001);
+export const pdhgSliderIteration=position=>Math.max(0,Math.min(2000,Math.round(Math.expm1(Math.max(0,Math.min(1000,position))*Math.log(2001)/1000))));
 export function pdhgFigure({iteration=0,print=false}={}){
  const k=Math.max(0,Math.min(2000,Math.round(iteration)));
- return `<figure class="ipm-visual" data-ipm-kind="pdhg" data-iteration="${k}"><div data-ipm-drawing>${pdhgSvg(k)}</div>${print?'':`<div class="ipm-controls"><label>Iteration <input type="range" aria-label="PDHG iteration number" min="0" max="2000" step="1" value="${k}" data-ipm-range></label><button type="button" data-ipm-next>Next step</button><button type="button" data-ipm-reset>Reset</button></div>`}${output(pdhgText(k))}<figcaption>x order: (u, v, s₁, s₂). The plot shows only (u, v). Equality error checks both equations Ax = b; the objective alone is not an optimality certificate.</figcaption></figure>`;
+ const ticks=[0,10,50,200,2000].map(n=>`<span style="left:${pdhgSliderPosition(n)/10}%">${n}</span>`).join('');
+ const controls=`<div class="ipm-controls"><label class="pdhg-scrubber">Iteration (more space near 0)<input type="range" aria-label="PDHG iteration, more space for early iterations" aria-valuetext="Iteration ${k} of 2000" min="0" max="1000" step="any" value="${pdhgSliderPosition(k)}" data-ipm-range><span class="pdhg-ticks" aria-hidden="true">${ticks}</span></label><div class="pdhg-buttons"><button type="button" data-ipm-play>Start</button><button type="button" data-ipm-reset>Reset</button><button type="button" data-ipm-previous aria-label="Previous PDHG iteration">−1 step</button><button type="button" data-ipm-next aria-label="Next PDHG iteration">+1 step</button></div></div>`;
+ return `<figure class="ipm-visual" data-ipm-kind="pdhg" data-iteration="${k}"><div data-ipm-drawing>${pdhgSvg(k)}</div>${print?'':controls}${output(pdhgText(k))}<figcaption>x order: (u, v, s₁, s₂). The plot shows only (u, v). Equality error checks both equations Ax = b; the objective alone is not an optimality certificate.</figcaption></figure>`;
 }
 export function mountPDHG(context){
  const cleanups=[];rootOf(context).querySelectorAll('[data-ipm-kind="pdhg"]').forEach(el=>{
   const slider=el.querySelector('input');if(!slider)return;
-  const render=()=>{const k=Number(slider.value);el.querySelector('[data-ipm-drawing]').innerHTML=pdhgSvg(k);el.querySelector('[data-ipm-output]').innerHTML=pdhgText(k);remember(el,'pdhg',k);};
-  const next=()=>{slider.value=Math.min(2000,Number(slider.value)+1);render();},reset=()=>{slider.value=0;render();};
-  slider.value=recalled(el,'pdhg',Number(el.dataset.iteration));slider.addEventListener('input',render);el.querySelector('[data-ipm-next]').addEventListener('click',next);el.querySelector('[data-ipm-reset]').addEventListener('click',reset);render();
-  cleanups.push(()=>{slider.removeEventListener('input',render);el.querySelector('[data-ipm-next]').removeEventListener('click',next);el.querySelector('[data-ipm-reset]').removeEventListener('click',reset);});
+  const play=el.querySelector('[data-ipm-play]'),previous=el.querySelector('[data-ipm-previous]'),next=el.querySelector('[data-ipm-next]'),reset=el.querySelector('[data-ipm-reset]');
+  const readout=el.querySelector('[data-ipm-output]'),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const saved=Number(recalled(el,'pdhg',Number(el.dataset.iteration)));
+  let k=Number.isFinite(saved)?Math.max(0,Math.min(2000,Math.round(saved))):0,playing=false,timer=null;
+  const controls=()=>{
+   el.dataset.playing=String(playing);play.textContent=playing?'Pause':k===2000?'Replay':k===0?'Start':'Resume';
+   play.setAttribute('aria-label',`${play.textContent} PDHG animation`);
+   previous.disabled=k===0;next.disabled=k===2000;
+   // Announce a manually selected/paused state, not every playback frame.
+   readout.setAttribute('aria-live',playing?'off':'polite');
+  };
+  const render=()=>{
+   el.dataset.iteration=String(k);slider.value=pdhgSliderPosition(k);slider.setAttribute('aria-valuetext',`Iteration ${k} of 2000`);
+   el.querySelector('[data-ipm-drawing]').innerHTML=pdhgSvg(k);readout.innerHTML=pdhgText(k);remember(el,'pdhg',k);controls();
+  };
+  const pause=()=>{playing=false;clearTimeout(timer);timer=null;controls();};
+  const select=value=>{pause();k=Math.max(0,Math.min(2000,Math.round(value)));render();};
+  const schedule=()=>{
+   // Explicit playback only. Reduced motion uses slower, discrete updates.
+   const delay=reducedMotion.matches?500:k<30?300:100;
+   timer=setTimeout(()=>{
+    timer=null;
+    if(!playing||!el.isConnected||document.hidden){pause();return;}
+    const end=k<30?30:k<200?200:2000,increment=k<30?1:k<200?2:20;
+    k=Math.min(end,k+increment);render();
+    if(k===2000)pause();else schedule();
+   },delay);
+  };
+  const toggle=()=>{if(playing){pause();return;}if(k===2000){k=0;render();}playing=true;controls();schedule();};
+  const scrub=()=>select(pdhgSliderIteration(Number(slider.value)));
+  const keydown=event=>{
+   const change={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10};
+   if(event.key==='Home'||event.key==='End'||event.key in change){
+    event.preventDefault();event.stopPropagation();
+    select(event.key==='Home'?0:event.key==='End'?2000:k+change[event.key]);
+   }
+  };
+  const visibility=()=>{if(document.hidden)pause();};
+  const back=()=>select(k-1),forward=()=>select(k+1),restart=()=>select(0);
+  const events=[[slider,'input',scrub],[slider,'pointerdown',pause],[slider,'keydown',keydown],[play,'click',toggle],[previous,'click',back],[next,'click',forward],[reset,'click',restart],[document,'visibilitychange',visibility],[window,'pagehide',pause]];
+  events.forEach(([target,event,fn])=>target.addEventListener(event,fn));render();
+  cleanups.push(()=>{pause();events.forEach(([target,event,fn])=>target.removeEventListener(event,fn));});
  });return()=>cleanups.forEach(f=>f());
 }
