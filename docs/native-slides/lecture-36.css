@@ -11,6 +11,28 @@
 
 .ipm-equation-scroll { overflow-x: auto; flex-shrink: 0; }
 .ipm-equation-scroll:focus-visible { outline: 3px solid #1874ad; outline-offset: 2px; }
+
+/* The PDHG trajectory is the teaching figure; controls and diagnostics stay beside it. */
+[data-slide-id="l36-pdhg-trajectory"] .ns-slide-body { gap: .25em; }
+[data-slide-id="l36-pdhg-trajectory"] .ipm-visual {
+ display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+ gap: .25em .65em; align-items: start;
+}
+[data-slide-id="l36-pdhg-trajectory"] [data-ipm-drawing] { grid-column: 1; grid-row: 1 / 4; }
+[data-slide-id="l36-pdhg-trajectory"] .ipm-plot { max-height: none; }
+[data-slide-id="l36-pdhg-trajectory"] .ipm-controls { grid-column: 2; grid-row: 1; }
+[data-slide-id="l36-pdhg-trajectory"] .ipm-readout { grid-column: 2; grid-row: 2; }
+[data-slide-id="l36-pdhg-trajectory"] figcaption { grid-column: 2; grid-row: 3; font-size: .84em; }
+[data-slide-id="l36-pdhg-trajectory"] figcaption p { margin: 0 0 .45em; }
+[data-slide-id="l36-pdhg-trajectory"] .ipm-controls label { flex-basis: 100%; }
+
 @media (max-width: 760px) {
  .ipm-equation-scroll mjx-container[display="true"] { min-width: max-content; text-align: left !important; }
+ [data-slide-id="l36-pdhg-trajectory"] .ipm-visual { display: flex; flex-direction: column; }
+ [data-slide-id="l36-pdhg-trajectory"] .ipm-visual > * { width: 100%; box-sizing: border-box; }
+ [data-slide-id="l36-pdhg-trajectory"] figcaption { font-size: 1em; }
+}
+@media print {
+ [data-slide-id="l36-pdhg-trajectory"] .ipm-readout { grid-row: 1; }
+ [data-slide-id="l36-pdhg-trajectory"] figcaption { grid-row: 2; }
 }
