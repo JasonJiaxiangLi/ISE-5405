@@ -1,1 +1,16 @@
 @import url('./ipm.css');
+
+/* Keep the complete setup and product expansion readable without reducing type. */
+[data-slide-id="l36-numeric-equations"] .dy-math,
+[data-slide-id="l36-not-exact"] .dy-math,
+[data-slide-id="l36-full-step-gap"] .dy-math { margin: 0; }
+[data-slide-id="l36-numeric-equations"] mjx-container[display="true"],
+[data-slide-id="l36-not-exact"] mjx-container[display="true"],
+[data-slide-id="l36-full-step-gap"] mjx-container[display="true"] { margin: .1em 0 !important; }
+[data-slide-id="l36-numeric-equations"] .ns-slide-body { gap: .15em; }
+
+.ipm-equation-scroll { overflow-x: auto; flex-shrink: 0; }
+.ipm-equation-scroll:focus-visible { outline: 3px solid #1874ad; outline-offset: 2px; }
+@media (max-width: 760px) {
+ .ipm-equation-scroll mjx-container[display="true"] { min-width: max-content; text-align: left !important; }
+}
